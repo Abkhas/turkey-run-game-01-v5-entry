@@ -1,0 +1,46 @@
+{
+  "checks": [
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "screenshot 01-cover.jpg exists + <=256KiB",
+      "ok": true,
+      "detail": "94983 B"
+    },
+    {
+      "name": "screenshot 02-run.jpg exists + <=256KiB",
+      "ok": true,
+      "detail": "115228 B"
+    },
+    {
+      "name": "screenshot 03-board.jpg exists + <=256KiB",
+      "ok": true,
+      "detail": "151330 B"
+    },
+    {
+      "name": "screenshot 04-title.jpg exists + <=256KiB",
+      "ok": true,
+      "detail": "94711 B"
+    },
+    {
+      "name": "record has score>0",
+      "ok": true,
+      "detail": "score 15000.06"
+    },
+    {
+      "name": "record has distance>0",
+      "ok": true,
+      "detail": "dist 2000 m"
+    },
+    {
+      "name": "record cover matches",
+      "ok": true,
+      "detail": "{\"t\":118.7,\"score\":8552.34,\"distance\":1502,\"corn\":66,\"streak\":0,\"clockLeft\":61.3,\"clockText\":\"01:01\",\"farmerDist\":3.2,\"farmerState\":\"CORNERING\",\"zone\":\"KITCHEN\",\"preheat\":450,\"feathers\":3}"
+    }
+  ],
+  "errors": [],
+  "at": "2026-11-29T00:19:57.403Z"
+}

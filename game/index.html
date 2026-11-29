@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DINNER AT FOUR — Turkey Escape</title>
+<style>
+  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#1a0f08; font-family:'Trebuchet MS', Verdana, sans-serif; }
+  #app { position:relative; width:1280px; height:800px; margin:0 auto; overflow:hidden; background:#f7b733; }
+  canvas { display:block; width:1280px; height:800px; }
+  .hud { position:absolute; z-index:5; color:#fff; text-shadow:0 2px 3px rgba(0,0,0,.55); pointer-events:none; }
+  .panel { background:rgba(43,20,8,.82); border:2px solid #ffd27a; border-radius:10px; padding:8px 10px; box-shadow:0 3px 10px rgba(0,0,0,.35); }
+  /* top bar: 4 cells, biggest numbers */
+  #topbar { top:8px; left:8px; right:8px; display:flex; gap:8px; }
+  #topbar .cell { flex:1; text-align:center; padding:6px 4px 4px; }
+  #topbar .lbl { font-size:11px; letter-spacing:2px; color:#ffd27a; font-weight:700; }
+  #topbar .val { font-size:26px; font-weight:900; line-height:1.05; }
+  #topbar .sub { font-size:11px; color:#ffe9b0; }
+  /* stage map: thin, centre */
+  #stagemap { top:86px; left:50%; transform:translateX(-50%); width:700px; text-align:center; padding:5px 8px 6px; }
+  #stagemap .zones { display:flex; justify-content:space-between; font-size:12px; font-weight:800; letter-spacing:1px; color:#ffe9b0; }
+  #stagemap .zones .on { color:#fff; background:#c0392b; border-radius:6px; padding:1px 6px; }
+  #stagemap .zones .done { color:#7be495; }
+  #stagemap .bar { height:8px; background:#5b3a1e; border-radius:4px; margin-top:5px; overflow:hidden; }
+  #stagemap .bar > div { height:100%; background:linear-gradient(90deg,#f7b733,#e67e22,#c0392b); width:0%; }
+  /* farmer panel: right edge */
+  #farmerstate { top:86px; right:8px; width:250px; padding:7px 10px; }
+  #farmerstate .name { font-size:15px; font-weight:900; color:#ffb3a0; }
+  #farmerstate .fsm { display:flex; flex-wrap:wrap; gap:4px; margin:5px 0; font-size:10px; font-weight:800; }
+  #farmerstate .fsm span { padding:2px 4px; border-radius:4px; background:#5b3a1e; color:#d8c8a8; }
+  #farmerstate .fsm span.on { background:#c0392b; color:#fff; }
+  #farmerstate div { font-size:12px; }
+  /* goals: left edge, small */
+  #goals { top:150px; left:8px; width:230px; padding:7px 10px; font-size:12px; line-height:1.55; }
+  #goals .done { color:#7be495; }
+  #goals .gtitle { font-size:12px; font-weight:900; letter-spacing:1px; color:#ffd27a; margin-bottom:2px; }
+  /* decision panel: centre-right, only at gates */
+  #decision { top:300px; right:8px; width:300px; padding:10px 12px; display:none; }
+  #decision .dtitle { font-size:14px; font-weight:900; color:#ffd27a; margin-bottom:6px; }
+  #decision .opt { font-size:13px; padding:6px; border-radius:6px; margin-bottom:4px; background:#5b3a1e; }
+  #decision .opt.on { background:#c0392b; }
+  #decision .auto { font-size:11px; color:#ffe9b0; }
+  /* banner: centre, transient */
+  #banner { top:150px; left:50%; transform:translateX(-50%); font-size:30px; font-weight:900; color:#ffe27a; text-shadow:0 3px 6px rgba(0,0,0,.7); transition:opacity .3s; }
+  /* gauges: bottom row, compact */
+  #gauges { bottom:34px; left:8px; right:8px; display:flex; justify-content:space-between; padding:6px 12px; font-size:13px; font-weight:800; }
+  #keysbar { bottom:8px; left:8px; right:8px; text-align:center; font-size:11px; color:#ffe9b0; text-shadow:0 1px 2px rgba(0,0,0,.6); }
+  /* title + end screens */
+  .screen { position:absolute; inset:0; z-index:10; display:none; text-align:center; color:#fff; background:linear-gradient(180deg, rgba(60,25,0,.55), rgba(60,25,0,.25) 45%, rgba(60,25,0,.55)); padding-top:150px; }
+  .screen h1 { font-size:64px; margin:0; color:#ffe27a; text-shadow:0 4px 10px rgba(0,0,0,.7); letter-spacing:2px; }
+  .screen h2 { font-size:22px; margin:8px 0 20px; color:#fff; }
+  .screen p { font-size:16px; margin:6px 0; }
+  .screen .keys { font-size:14px; color:#ffe9b0; margin-top:24px; line-height:1.8; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar" class="hud">
+    <div class="cell panel"><div class="lbl">SCORE</div><div class="val" id="scoreval">0</div><div class="sub">DINNER AT FOUR</div></div>
+    <div class="cell panel"><div class="lbl">DISTANCE</div><div class="val" id="distval">0 m</div><div class="sub">2,000 m TO FREEDOM</div></div>
+    <div class="cell panel"><div class="lbl">FEATHERS</div><div class="val" id="featherval">3/3</div><div class="sub">LIVES</div></div>
+    <div class="cell panel"><div class="lbl">DINNER 4:00 PM</div><div class="val" id="clockval">03:00</div><div class="sub">ZONE <span id="zoneval">FARMYARD</span> · PREHEAT 450°F</div></div>
+  </div>
+  <div id="stagemap" class="hud panel"></div>
+  <div id="farmerstate" class="hud panel"></div>
+  <div id="goals" class="hud panel"><div class="gtitle">ESCAPE GOALS</div></div>
+  <div id="decision" class="hud panel"></div>
+  <div id="banner" class="hud"></div>
+  <div id="gauges" class="hud panel"></div>
+  <div id="keysbar" class="hud">← → MOVE · SPACE JUMP / GLIDE · ↓ SLIDE · L LURE THE FARMER · ENTER START</div>
+  <div id="title" class="screen">
+    <h1>DINNER AT FOUR</h1>
+    <h2>The turkey escapes before dinner — 4:00 PM. Farmer Bram + Biscuit are coming.</h2>
+    <p>Lure the farmer into his own oven. Glide the gaps. Reach Freedom Woods.</p>
+    <p class="keys">← → MOVE &nbsp;·&nbsp; SPACE JUMP / HOLD TO GLIDE &nbsp;·&nbsp; ↓ SLIDE &nbsp;·&nbsp; L THROW A CORN DECOY<br>PRESS ENTER TO START</p>
+  </div>
+  <div id="end" class="screen"></div>
+</div>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
